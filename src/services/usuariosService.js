@@ -1,21 +1,71 @@
-import * as usuariosModel from '../models/usuarios.models.js';
+import { ObjectId } from "mongodb";
+import { obterBanco } from "../config/database.js";
 
+const colecao = () => obterBanco().collection("usuarios");
+
+function formatar(usuario) {
+    if (!usuario) return null;
+
+    const { _id, ...dados } = usuario;
+    return { ...dados, id: _id.toString() };
+}
+
+function converterId(id) {
+    if (!ObjectId.isValid(id)) {
+        throw new Error("ID de usuário inválido.");
+    }
+
+    return new ObjectId(id);
+}
+
+// Listar todos
 export async function listarUsuarios() {
-    return await usuariosModel.listar();
+    const usuarios = await colecao().find().toArray();
+    return usuarios.map(formatar);
 }
 
-export async function criarUsuario(usuario) {
-    return await usuariosModel.inserir(usuario);
+// Criar
+export async function criarUsuarios(dados) {
+    const resultado = await colecao().insertOne(dados);
+
+    return formatar({
+        ...dados,
+        _id: resultado.insertedId
+    });
 }
 
-export async function buscarUsuarioPorId(id) {
-    return await usuariosModel.buscarPorId(id);
+// Atualizar
+export async function atualizarUsuarios(id, dados) {
+    const _id = converterId(id);
+
+    const { _id: ignorado, id: idIgnorado, ...dadosAtualizados } = dados;
+
+    await colecao().updateOne(
+        { _id },
+        { $set: dadosAtualizados }
+    );
+
+    const usuario = await colecao().findOne({ _id });
+
+    return formatar(usuario);
 }
 
-export async function atualizarUsuario(id, dados) {
-    return await usuariosModel.atualizar(id, dados);
+// Deletar
+export async function deletarUsuarios(id) {
+    const _id = converterId(id);
+    const usuario = await colecao().findOne({ _id });
+
+    if (!usuario) return null;
+
+    await colecao().deleteOne({ _id });
+
+    return formatar(usuario);
 }
 
-export async function deletarUsuario(id) {
-    return await usuariosModel.deletar(id);
+// Buscar por ID
+export async function listarUsuariosPorId(id) {
+    const _id = converterId(id);
+    const usuario = await colecao().findOne({ _id });
+
+    return formatar(usuario);
 }

@@ -1,5 +1,5 @@
 import {Router} from "experess";
-import * as tarefasRoutes from "./controllers/tarefas.controllers.js";
+import * as tarefas from "./controllers/tarefasControllers.js";
 
 const router = Router()
 
