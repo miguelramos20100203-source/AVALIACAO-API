@@ -18,4 +18,4 @@ Rotas principais:
 - /projetos
 - /tarefas
 
-Autor: Miguel
+Autor: Miguel e joão vitor 
